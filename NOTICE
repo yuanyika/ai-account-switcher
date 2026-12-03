@@ -1,0 +1,23 @@
+ai-account-switcher
+Copyright (c) 2026 ai-account-switcher contributors
+
+This project is licensed under the MIT License (see LICENSE).
+
+Third-Party Attributions
+------------------------
+
+1. Gerson369/chatgpt-codex-switch (MIT License)
+   https://github.com/Gerson369/chatgpt-codex-switch
+   Copyright (c) 2026 Gerson369
+
+   The ChatGPT / Codex local file-auth handling (`~/.codex/auth.json`) and
+   isolated `codex app-server` JSON-RPC quota inspection flow in
+   `src/ChatGPT/` were inspired by and adapted from
+   `Gerson369/chatgpt-codex-switch` under the terms of the MIT License.
+
+Disclaimer
+----------
+This project is an independent, community-maintained local utility. It is not
+affiliated with, endorsed by, or sponsored by OpenAI or Google. Users are
+responsible for complying with the applicable Terms of Service of OpenAI,
+Google, and any third-party software used alongside these tools.

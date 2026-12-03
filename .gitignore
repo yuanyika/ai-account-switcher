@@ -1,0 +1,34 @@
+# Build outputs & binaries
+dist/
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.tmp
+
+# Local credentials, encrypted vaults & user configs (NEVER commit)
+*.dpapi
+auth.json
+accounts.json
+accounts-v2.json
+ui-meta.json
+settings.json
+last-switch*
+recovery*
+temporary-*/
+
+# Windows shortcuts, logs & editor artifacts
+*.lnk
+*.log
+*.user
+*.suo
+.vs/
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Temporary scratch & preview artifacts
+_scratch/
+_tmp/
+*.bak

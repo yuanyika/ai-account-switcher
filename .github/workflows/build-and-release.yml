@@ -1,0 +1,89 @@
+name: Build, Verify & Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (no persisted credentials)
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run privacy audit (tracked files + redaction self-test)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .\scripts\PrivacyAudit.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          # Verify redaction: synthetic token must fail audit WITHOUT echoing the token into logs
+          $tmpDir = Join-Path $env:TEMP ("privacy-selftest-" + [guid]::NewGuid().ToString('N'))
+          [void][IO.Directory]::CreateDirectory($tmpDir)
+          try {
+            $marker = 'ghp_' + 'SyntheticAuditMarker1234567890'
+            Set-Content -LiteralPath (Join-Path $tmpDir 'leak.txt') -Value ("token=" + $marker) -Encoding UTF8
+            $output = & .\scripts\PrivacyAudit.ps1 -RepoRoot $tmpDir -IncludeUntracked 2>&1 | Out-String
+            if ($LASTEXITCODE -eq 0) { throw 'PrivacyAudit failed to catch synthetic secret.' }
+            if ($output.Contains($marker)) { throw 'PrivacyAudit leaked matched secret into log output!' }
+            Write-Host 'PASS [PrivacyAudit Self-Test]: Synthetic secret caught and redacted.'
+          } finally {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Build both switchers and run isolated tests
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .\scripts\Build.ps1 -Target All -Verify
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath .\LICENSE -Destination .\dist\LICENSE -Force
+          Copy-Item -LiteralPath .\NOTICE -Destination .\dist\NOTICE -Force
+
+      - name: Upload verified build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-account-switcher-win-x64
+          path: |
+            dist/ChatGPT-Account-Switcher.exe
+            dist/Antigravity-Account-Switcher.exe
+            dist/SHA256SUMS.txt
+            dist/LICENSE
+            dist/NOTICE
+          if-no-files-found: error
+
+  release:
+    needs: build-and-verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: ai-account-switcher-win-x64
+          path: release-files
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-files/ChatGPT-Account-Switcher.exe
+            release-files/Antigravity-Account-Switcher.exe
+            release-files/SHA256SUMS.txt
+            release-files/LICENSE
+            release-files/NOTICE
