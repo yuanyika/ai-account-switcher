@@ -1,6 +1,6 @@
 # 新手上手教程：AI 桌面端账号切换器
 
-[English Guide](GUIDE.md) | 简体中文教程 | [返回中文 README](../README.zh-CN.md)
+[English Guide](GUIDE.md) | 简体中文教程 | [返回中文 README](../README.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # Beginner's Guide: AI Account Switcher (Windows)
 
-English Guide | [简体中文教程](GUIDE.zh-CN.md) | [Back to README](../README.md)
+English Guide | [简体中文教程](GUIDE.zh-CN.md) | [Back to README](../README.en.md)
 
 ---
 
