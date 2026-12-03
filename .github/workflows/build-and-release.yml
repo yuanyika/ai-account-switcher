@@ -35,8 +35,10 @@ jobs:
           try {
             $marker = 'ghp_' + 'SyntheticAuditMarker1234567890'
             Set-Content -LiteralPath (Join-Path $tmpDir 'leak.txt') -Value ("token=" + $marker) -Encoding UTF8
-            $output = & .\scripts\PrivacyAudit.ps1 -RepoRoot $tmpDir -IncludeUntracked 2>&1 | Out-String
-            if ($LASTEXITCODE -eq 0) { throw 'PrivacyAudit failed to catch synthetic secret.' }
+            $output = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\PrivacyAudit.ps1 -RepoRoot $tmpDir -IncludeUntracked 2>&1 | Out-String
+            $selfTestExit = $LASTEXITCODE
+            $global:LASTEXITCODE = 0
+            if ($selfTestExit -eq 0) { throw 'PrivacyAudit failed to catch synthetic secret.' }
             if ($output.Contains($marker)) { throw 'PrivacyAudit leaked matched secret into log output!' }
             Write-Host 'PASS [PrivacyAudit Self-Test]: Synthetic secret caught and redacted.'
           } finally {
