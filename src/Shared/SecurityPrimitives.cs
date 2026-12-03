@@ -55,9 +55,14 @@ internal static class SecurityPrimitives
                 return true;
 
             if (owner == null) return false;
-            var me = CurrentUserSid();
             var system = new SecurityIdentifier("S-1-5-18");
-            return owner.Equals(me) || owner.Equals(system);
+            using (var id = WindowsIdentity.GetCurrent())
+            {
+                if (id.User != null && owner.Equals(id.User)) return true;
+                // Elevated processes create objects owned by TokenOwner (e.g. BUILTIN\Administrators)
+                if (id.Owner != null && owner.Equals(id.Owner)) return true;
+                return owner.Equals(system);
+            }
         }
         catch
         {
